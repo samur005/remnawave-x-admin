@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="users" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_users">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.samur005.rwx" android:targetClass="com.samur005.rwxadmin.MainActivity">
+            <extra android:name="route" android:value="users" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="nodes" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_nodes">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.samur005.rwx" android:targetClass="com.samur005.rwxadmin.MainActivity">
+            <extra android:name="route" android:value="nodes" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="new_user" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_new_user">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.samur005.rwx" android:targetClass="com.samur005.rwxadmin.MainActivity">
+            <extra android:name="route" android:value="userEdit/0" />
+        </intent>
+    </shortcut>
+</shortcuts>

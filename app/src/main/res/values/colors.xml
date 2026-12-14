@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App icon (user-provided): navy background #020516, mint ribbon X (#03D7B3 median, #33FACF light, #057778 shade) -->
+    <color name="logo_bg">#020516</color>
+    <color name="mint">#03D7B3</color>
+    <!-- Remnawave X panel palette (frontend-X theme.ts, Mantine dark scale) -->
+    <color name="dark_7">#161B22</color>
+    <color name="dark_8">#0D1117</color>
+</resources>

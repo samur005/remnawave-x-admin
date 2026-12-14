@@ -1,0 +1,100 @@
+package com.samur005.rwxadmin
+
+import android.Manifest
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.FragmentActivity
+import com.samur005.rwxadmin.ui.AppRoot
+import com.samur005.rwxadmin.ui.theme.RwxTheme
+
+class MainActivity : FragmentActivity() {
+    private var locked by mutableStateOf(false)
+    private var stoppedAt = 0L
+
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val c = container
+        locked = c.settings.lockEnabled.value && savedInstanceState?.getBoolean("unlocked") != true
+        if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        val startRoute = intent?.getStringExtra(EXTRA_ROUTE)
+        setContent {
+            val theme by c.settings.theme.collectAsState()
+            RwxTheme(theme) {
+                if (locked) LockScreen { authenticate() } else AppRoot(startRoute)
+            }
+        }
+        if (locked) authenticate()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("unlocked", !locked)
+    }
+
+    override fun onStop() { super.onStop(); stoppedAt = SystemClock.elapsedRealtime() }
+
+    override fun onStart() {
+        super.onStart()
+        if (container.settings.lockEnabled.value && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 60_000 && !locked) {
+            locked = true
+            authenticate()
+        }
+    }
+
+    private fun authenticate() {
+        val auth = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
+        if (BiometricManager.from(this).canAuthenticate(auth) != BiometricManager.BIOMETRIC_SUCCESS) {
+            // No screen lock configured on the device: nothing to verify against.
+            locked = false
+            return
+        }
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { locked = false }
+        })
+        prompt.authenticate(
+            BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.lock_title))
+                .setSubtitle(getString(R.string.lock_subtitle))
+                .setAllowedAuthenticators(auth)
+                .build(),
+        )
+    }
+
+    companion object { const val EXTRA_ROUTE = "route" }
+}
+
+@Composable
+private fun LockScreen(onUnlock: () -> Unit) {
+    Surface(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(Icons.Default.Lock, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
+        }
+    }
+}
