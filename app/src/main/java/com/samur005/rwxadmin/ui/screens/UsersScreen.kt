@@ -3,6 +3,8 @@ package com.samur005.rwxadmin.ui.screens
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -128,7 +130,7 @@ fun UsersScreen(nav: NavHostController) {
                 trailingIcon = { SortMenu(vm.sort) { vm.sort = it; vm.reload() } },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             )
-            Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(vm.status == null, { vm.status = null; vm.reload() }, { Text(stringResource(R.string.users_all)) })
                 listOf("ACTIVE", "DISABLED", "LIMITED", "EXPIRED").forEach { s ->
                     FilterChip(vm.status == s, { vm.status = if (vm.status == s) null else s; vm.reload() }, { Text(Fmt.STATUS_RU[s]!!) })

@@ -117,7 +117,7 @@ fun PanelEditScreen(id: String?, onBack: (() -> Unit)?, onSaved: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Row {
-                OutlinedButton(enabled = !testing, onClick = {
+                OutlinedButton(modifier = Modifier.weight(1f), enabled = !testing, onClick = {
                     testing = true; result = null
                     scope.launch {
                         result = try {
@@ -126,12 +126,12 @@ fun PanelEditScreen(id: String?, onBack: (() -> Unit)?, onSaved: () -> Unit) {
                         } catch (e: Throwable) { e.toRussian() }
                         testing = false
                     }
-                }) { Text(stringResource(R.string.panel_test)) }
+                }) { Text(stringResource(R.string.panel_test), maxLines = 1, softWrap = false) }
                 Spacer(Modifier.width(12.dp))
-                Button(onClick = {
+                Button(modifier = Modifier.weight(1f), onClick = {
                     if (url.length < 8 || token.isBlank()) { result = ctx.getString(R.string.field_required); return@Button }
                     val p = build(); c.store.upsert(p); c.store.setActive(p.id); onSaved()
-                }) { Text(stringResource(R.string.panel_save)) }
+                }) { Text(stringResource(R.string.panel_save), maxLines = 1, softWrap = false) }
             }
             if (testing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
             result?.let { Text(it, Modifier.padding(top = 12.dp)) }

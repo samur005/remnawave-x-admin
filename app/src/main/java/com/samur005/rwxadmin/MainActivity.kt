@@ -37,6 +37,10 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val c = container
+        if (BuildConfig.DEBUG) intent?.getStringExtra("dbg_url")?.let { u ->
+            // Debug-only test hook (not present in release logic): add a panel from adb intent extras.
+            c.store.upsert(com.samur005.rwxadmin.data.Panel("dbg", "Debug", u, intent.getStringExtra("dbg_token") ?: ""))
+        }
         locked = c.settings.lockEnabled.value && savedInstanceState?.getBoolean("unlocked") != true
         if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         val startRoute = intent?.getStringExtra(EXTRA_ROUTE)

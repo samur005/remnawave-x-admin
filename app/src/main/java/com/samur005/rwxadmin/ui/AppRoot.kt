@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -55,7 +56,8 @@ fun AppRoot(startRoute: String?) {
                                     launchSingleTop = true; restoreState = true
                                 }
                             },
-                            icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) },
+                            icon = { Icon(t.icon, null) },
+                            label = { Text(stringResource(t.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, fontSize = 11.sp) },
                         )
                     }
                 }
