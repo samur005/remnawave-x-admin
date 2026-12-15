@@ -42,7 +42,7 @@ fun PanelsScreen(nav: NavHostController) {
     ) { pad ->
         LazyColumn(Modifier.padding(pad)) {
             items(panels, key = { it.id }) { p ->
-                ListItem(
+                GlassListItem(
                     headlineContent = { Text(p.name) },
                     supportingContent = { Text(p.normalizedUrl()) },
                     leadingContent = { RadioButton(selected = p.id == (active ?: panels.first().id), onClick = { store.setActive(p.id) }) },
@@ -119,7 +119,7 @@ fun PanelEditScreen(id: String?, onBack: (() -> Unit)?, onSaved: () -> Unit) {
             Row {
                 OutlinedButton(modifier = Modifier.weight(1f), enabled = !testing, onClick = {
                     testing = true; result = null
-                    scope.launch {
+                    scope.launch(com.samur005.rwxadmin.util.CrashLog.handler) {
                         result = try {
                             val m = c.api.call(build(), "GET", "/api/system/metadata", useCache = false).data.unwrap()
                             ctx.getString(R.string.panel_ok, m["version"].str ?: "?")
@@ -128,8 +128,8 @@ fun PanelEditScreen(id: String?, onBack: (() -> Unit)?, onSaved: () -> Unit) {
                     }
                 }) { Text(stringResource(R.string.panel_test), maxLines = 1, softWrap = false) }
                 Spacer(Modifier.width(12.dp))
-                Button(modifier = Modifier.weight(1f), onClick = {
-                    if (url.length < 8 || token.isBlank()) { result = ctx.getString(R.string.field_required); return@Button }
+                GradientButton(modifier = Modifier.weight(1f), onClick = {
+                    if (url.length < 8 || token.isBlank()) { result = ctx.getString(R.string.field_required); return@GradientButton }
                     val p = build(); c.store.upsert(p); c.store.setActive(p.id); onSaved()
                 }) { Text(stringResource(R.string.panel_save), maxLines = 1, softWrap = false) }
             }

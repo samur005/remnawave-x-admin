@@ -75,6 +75,7 @@ fun SettingsScreen(nav: NavHostController) {
             SectionCard(stringResource(R.string.settings_about)) {
                 InfoRow("RW-X", BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")")
                 InfoRow("GitHub", "samur005/remnawave-x-admin", onCopy = true)
+                TextButton(onClick = { nav.navigate("crashes") }) { Text(stringResource(R.string.crash_log_title)) }
                 TextButton(onClick = { c.store.panels.value.forEach { c.api.clearCache(it.id) }; act.toast(ctx.getString(R.string.ep_ok)) }) { Text(stringResource(R.string.settings_clear_cache)) }
             }
             Spacer(Modifier.height(24.dp))

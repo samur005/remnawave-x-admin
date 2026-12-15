@@ -52,7 +52,7 @@ class UsersVm : ViewModel() {
 
     fun reload(debounce: Boolean = false, pull: Boolean = false) {
         job?.cancel()
-        job = viewModelScope.launch {
+        job = viewModelScope.launch(com.samur005.rwxadmin.util.CrashLog.handler) {
             if (debounce) delay(400)
             if (pull) refreshing = true
             loading = true; error = null
@@ -69,7 +69,7 @@ class UsersVm : ViewModel() {
 
     fun more() {
         if (loading || items.size >= total) return
-        job = viewModelScope.launch {
+        job = viewModelScope.launch(com.samur005.rwxadmin.util.CrashLog.handler) {
             loading = true
             try {
                 val u = repo.users(items.size, pageSize, search, status, sort, desc = sort != "username").data.unwrap()
@@ -185,7 +185,7 @@ fun UserRow(u: JsonObject, selected: Boolean, modifier: Modifier) {
     val status = u["status"].str
     val used = u["userTraffic"]["usedTrafficBytes"].double ?: u["usedTrafficBytes"].double ?: 0.0
     val limit = u["trafficLimitBytes"].double ?: 0.0
-    ListItem(
+    GlassListItem(
         modifier = modifier,
         colors = if (selected) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
         leadingContent = { if (selected) Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary) else StatusDot(statusColor(status), 12) },
@@ -196,7 +196,7 @@ fun UserRow(u: JsonObject, selected: Boolean, modifier: Modifier) {
                     "${Fmt.bytes(used)} / ${if (limit > 0) Fmt.bytes(limit) else "∞"} · до ${Fmt.date(u["expireAt"].str)}",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                if (limit > 0) LinearProgressIndicator(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 4.dp))
+                if (limit > 0) GradientBar(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 4.dp))
             }
         },
         trailingContent = {

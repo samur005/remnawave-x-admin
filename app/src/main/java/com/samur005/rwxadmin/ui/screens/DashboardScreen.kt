@@ -39,10 +39,10 @@ fun PanelSwitcherTitle(nav: NavHostController, title: String) {
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { open = true }) {
-                Image(painterResource(R.drawable.app_logo), null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
+                Image(painterResource(R.drawable.app_logo), null, Modifier.size(36.dp).glass(RoundedCornerShape(11.dp), elevation = 8.dp))
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(title, style = MaterialTheme.typography.titleLarge)
                     Text(active?.name ?: "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 Icon(Icons.Default.ArrowDropDown, stringResource(R.string.panel_switch))
@@ -57,7 +57,7 @@ fun PanelSwitcherTitle(nav: NavHostController, title: String) {
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text(stringResource(R.string.panel_manage)) }, onClick = { open = false; nav.navigate("panels") }, leadingIcon = { Icon(Icons.Default.Settings, null) })
             }
-        },
+        },        colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
     )
 }
 
@@ -89,18 +89,51 @@ fun DashboardScreen(nav: NavHostController) {
 private fun DashboardContent(nav: NavHostController, d: JsonElement) {
     val s = d["stats"]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
-        val tileMod = Modifier.padding(4.dp)
-        Row(Modifier.padding(horizontal = 8.dp)) {
+        run {
+            val nodesL = d["nodes"].list()
+            val onl = nodesL.count { it["isConnected"].bool == true }
+            val host0 = s["panelHost"]
+            val rT = host0["ram"]["total"].double ?: s["memory"]["total"].double
+            val rU = host0["ram"]["used"].double ?: s["memory"]["used"].double
+            GlassCard(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GradientRing(if (nodesL.isEmpty()) 0f else onl.toFloat() / nodesL.size, Modifier.size(104.dp), stroke = 11.dp) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(onl.toString() + "/" + nodesL.size, style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.dash_hero_nodes), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    Spacer(Modifier.width(18.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text((s["users"]["totalUsers"].long ?: 0).toString(), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                        Text(stringResource(R.string.dash_users), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            GlowDot(statusColor("ACTIVE"), 8.dp, pulse = true)
+                            Text(" " + (s["onlineStats"]["onlineNow"].long ?: 0) + " " + stringResource(R.string.dash_online_now).lowercase(), style = MaterialTheme.typography.labelLarge)
+                        }
+                        if (rT != null && rU != null && rT > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.dash_hero_ram) + " · " + ((rU / rT) * 100).toInt() + "%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(4.dp))
+                            GradientBar(progress = { (rU / rT).toFloat() }, Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+        }
+        val tileMod = Modifier.padding(5.dp)
+        Row(Modifier.padding(horizontal = 10.dp)) {
             StatTile(stringResource(R.string.dash_users), (s["users"]["totalUsers"].long ?: 0).toString(), tileMod.weight(1f), Icons.Default.People)
             StatTile(stringResource(R.string.dash_online_now), (s["onlineStats"]["onlineNow"].long ?: 0).toString(), tileMod.weight(1f), Icons.Default.Wifi, statusColor("ACTIVE"))
         }
-        Row(Modifier.padding(horizontal = 8.dp)) {
+        Row(Modifier.padding(horizontal = 10.dp)) {
             val nodes = d["nodes"].list()
             val online = nodes.count { it["isConnected"].bool == true }
             StatTile(stringResource(R.string.dash_nodes_online), "$online / ${nodes.size}", tileMod.weight(1f), Icons.Default.Dns, if (online == nodes.size) statusColor("ACTIVE") else statusColor("LIMITED"))
             StatTile(stringResource(R.string.dash_traffic_total), Fmt.bytes(s["nodes"]["totalBytesLifetime"].str), tileMod.weight(1f), Icons.Default.SwapVert)
         }
-        Row(Modifier.padding(horizontal = 8.dp)) {
+        Row(Modifier.padding(horizontal = 10.dp)) {
             StatTile(stringResource(R.string.dash_online_day), (s["onlineStats"]["lastDay"].long ?: 0).toString(), tileMod.weight(1f))
             StatTile(stringResource(R.string.dash_online_week), (s["onlineStats"]["lastWeek"].long ?: 0).toString(), tileMod.weight(1f))
             StatTile(stringResource(R.string.dash_never), (s["onlineStats"]["neverOnline"].long ?: 0).toString(), tileMod.weight(1f))
@@ -135,7 +168,7 @@ private fun DashboardContent(nav: NavHostController, d: JsonElement) {
         if (nodes.isNotEmpty()) SectionCard(stringResource(R.string.dash_nodes), action = { TextButton(onClick = { nav.navigate("nodes") }) { Text("→") } }) {
             nodes.forEach { n ->
                 Row(Modifier.fillMaxWidth().clickable { nav.navigate("node/" + n["uuid"].str) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    StatusDot(nodeColor(n))
+                    GlowDot(nodeColor(n), 9.dp, pulse = n["isConnected"].bool == true)
                     Spacer(Modifier.width(8.dp))
                     Text(Fmt.flag(n["countryCode"].str) + " " + (n["name"].str ?: ""), Modifier.weight(1f))
                     Text("👤 " + (n["usersOnline"].long ?: 0), style = MaterialTheme.typography.labelMedium)
@@ -152,7 +185,7 @@ private fun DashboardContent(nav: NavHostController, d: JsonElement) {
             val ramT = host["ram"]["total"].double ?: s["memory"]["total"].double
             val ramU = host["ram"]["used"].double ?: s["memory"]["used"].double
             InfoRow(stringResource(R.string.dash_ram), "${Fmt.bytes(ramU)} / ${Fmt.bytes(ramT)}")
-            if (ramT != null && ramU != null && ramT > 0) LinearProgressIndicator(progress = { (ramU / ramT).toFloat() }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            if (ramT != null && ramU != null && ramT > 0) GradientBar(progress = { (ramU / ramT).toFloat() }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
             host["disk"].obj?.let { dk -> InfoRow(stringResource(R.string.dash_disk), "${Fmt.bytes(dk["used"].double)} / ${Fmt.bytes(dk["total"].double)}") }
             InfoRow(stringResource(R.string.dash_uptime), Fmt.uptime(s["uptime"].double))
         }

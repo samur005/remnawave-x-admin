@@ -37,17 +37,22 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val c = container
-        if (BuildConfig.DEBUG) intent?.getStringExtra("dbg_url")?.let { u ->
+        if (BuildConfig.BUILD_TYPE != "release") intent?.getStringExtra("dbg_url")?.let { u ->
             // Debug-only test hook (not present in release logic): add a panel from adb intent extras.
             c.store.upsert(com.samur005.rwxadmin.data.Panel("dbg", "Debug", u, intent.getStringExtra("dbg_token") ?: ""))
         }
         locked = c.settings.lockEnabled.value && savedInstanceState?.getBoolean("unlocked") != true
         if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         val startRoute = intent?.getStringExtra(EXTRA_ROUTE)
+        val crashReport = com.samur005.rwxadmin.util.CrashLog.takePending()
         setContent {
             val theme by c.settings.theme.collectAsState()
+            var report by remember { mutableStateOf(crashReport) }
             RwxTheme(theme) {
-                if (locked) LockScreen { authenticate() } else AppRoot(startRoute)
+                com.samur005.rwxadmin.ui.common.AppBackdrop {
+                    if (locked) LockScreen { authenticate() } else AppRoot(startRoute)
+                    report?.let { com.samur005.rwxadmin.ui.screens.CrashReportDialog(it) { report = null } }
+                }
             }
         }
         if (locked) authenticate()
@@ -92,13 +97,13 @@ class MainActivity : FragmentActivity() {
 
 @Composable
 private fun LockScreen(onUnlock: () -> Unit) {
-    Surface(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Lock, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
+            com.samur005.rwxadmin.ui.common.IconBadge(Icons.Default.Lock, size = 80.dp)
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(24.dp))
-            Button(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
+            com.samur005.rwxadmin.ui.common.GradientButton(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
         }
     }
 }

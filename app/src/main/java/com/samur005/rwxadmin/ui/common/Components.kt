@@ -48,12 +48,13 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null, subtitle: String? = n
     TopAppBar(
         title = {
             Column {
-                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
                 if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         },
         navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         actions = actions,
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f)),
     )
 }
 
@@ -77,7 +78,7 @@ fun StateView(vm: LoadVm, modifier: Modifier = Modifier, content: @Composable (J
 
 @Composable
 fun OfflineBanner(at: Long) {
-    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.CloudOff, null, Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
@@ -92,11 +93,11 @@ fun ErrorView(message: String, onRetry: () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Icon(Icons.Default.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
+        IconBadge(Icons.Default.ErrorOutline, color = com.samur005.rwxadmin.ui.theme.Mantine.red, size = 64.dp)
         Spacer(Modifier.height(12.dp))
-        Text(message, style = MaterialTheme.typography.bodyLarge)
+        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        GradientButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
     }
 }
 
@@ -109,18 +110,16 @@ fun EmptyView(text: String) {
 
 @Composable
 fun SectionCard(title: String? = null, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(
-        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(16.dp)) {
+    GlassCard(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             if (title != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Box(Modifier.size(width = 4.dp, height = 18.dp).background(Depth.accent, RoundedCornerShape(50)))
+                    Spacer(Modifier.width(10.dp))
+                    Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
                     action?.invoke()
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
             }
             content()
         }
@@ -144,34 +143,39 @@ fun InfoRow(label: String, value: String?, mono: Boolean = false, onCopy: Boolea
 
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, tint: Color = MaterialTheme.colorScheme.primary) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.padding(12.dp)) {
-            if (icon != null) Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    GlassCard(modifier, shape = Depth.tileShape, glow = tint) {
+        Column(Modifier.padding(14.dp)) {
+            if (icon != null) { IconBadge(icon, tint, 34.dp); Spacer(Modifier.height(10.dp)) }
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
         }
     }
 }
 
 fun statusColor(status: String?): Color = when (status) {
-    "ACTIVE", "online" -> Color(0xFF2E7D32)
-    "DISABLED", "disabled" -> Color(0xFF757575)
-    "LIMITED" -> Color(0xFFEF6C00)
-    "EXPIRED", "offline" -> Color(0xFFC62828)
-    "connecting" -> Color(0xFFF9A825)
-    else -> Color(0xFF546E7A)
+    "ACTIVE", "online" -> Color(0xFF2FE39B)
+    "DISABLED", "disabled" -> Color(0xFF8B949E)
+    "LIMITED" -> Color(0xFFFFA94D)
+    "EXPIRED", "offline" -> Color(0xFFFF6B6B)
+    "connecting" -> Color(0xFFFFD43B)
+    else -> Color(0xFF74C0FC)
 }
 
 @Composable
 fun StatusDot(color: Color, size: Int = 10) {
+    GlowDot(color, (size * 0.8f).dp)
+}
+
+@Composable
+fun PlainDot(color: Color, size: Int = 8) {
     Box(Modifier.size(size.dp).background(color, CircleShape))
 }
 
 @Composable
 fun StatusChip(text: String, color: Color) {
-    Surface(color = color.copy(alpha = 0.15f), shape = RoundedCornerShape(8.dp)) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(color, 8)
+    Surface(color = color.copy(alpha = 0.14f), shape = RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.35f))) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            PlainDot(color, 7)
             Spacer(Modifier.width(4.dp))
             Text(text, style = MaterialTheme.typography.labelMedium, color = color)
         }
@@ -263,9 +267,11 @@ fun BarChart(values: List<Double>, labels: List<String>, modifier: Modifier = Mo
             values.forEachIndexed { i, v ->
                 val h = (v / maxV * (size.height - 4)).toFloat().coerceAtLeast(2f)
                 drawRoundRect(
-                    color = if (i == selected) color else color.copy(alpha = 0.55f),
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        if (i == selected) listOf(com.samur005.rwxadmin.ui.theme.Mantine.mintLight, color, color.copy(alpha = 0.5f)) else listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0.15f)),
+                        startY = size.height - h, endY = size.height),
                     topLeft = Offset(i * slot + (slot - bw) / 2, size.height - h),
-                    size = Size(bw, h), cornerRadius = CornerRadius(4f, 4f),
+                    size = Size(bw, h), cornerRadius = CornerRadius(10f, 10f),
                 )
             }
         }

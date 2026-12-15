@@ -283,4 +283,15 @@
     <string name="shortcut_nodes">Ноды</string>
     <string name="shortcut_new_user">Новый пользователь</string>
     <string name="settings_checked">Проверка запущена</string>
+    <string name="close">Закрыть</string>
+    <string name="crash_log_title">Журнал сбоев</string>
+    <string name="crash_clear">Очистить журнал</string>
+    <string name="crash_empty">Сбоев не зафиксировано</string>
+    <string name="crash_hint">Скопируйте или отправьте этот журнал разработчику — он хранится только на устройстве.</string>
+    <string name="crash_title">Приложение перезапущено после сбоя</string>
+    <string name="crash_body">Произошла ошибка, RW-X был перезапущен. Отправьте отчёт разработчику, чтобы её исправили.</string>
+    <string name="crash_nonfatal">Внутренняя ошибка: %1$s (подробности в «Журнале сбоев»)</string>
+    <string name="more_crash_hint">Ошибки и стек-трейсы для отправки разработчику</string>
+    <string name="dash_hero_nodes">нод онлайн</string>
+    <string name="dash_hero_ram">RAM панели</string>
 </resources>

@@ -15,6 +15,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.samur005.rwxadmin.util.CrashLog.install(this)
         container = Container(this)
         Notifications.createChannels(this)
         MonitorWorker.schedule(this)

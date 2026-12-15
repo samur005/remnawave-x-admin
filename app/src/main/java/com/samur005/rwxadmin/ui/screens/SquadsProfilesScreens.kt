@@ -41,7 +41,7 @@ fun SquadsScreen(nav: NavHostController) {
             val list = d.unwrap()["internalSquads"].list()
             LazyColumn {
                 items(list) { s ->
-                    ListItem(
+                    GlassListItem(
                         headlineContent = { Text(s["name"].str ?: "") },
                         supportingContent = {
                             Column {
@@ -105,7 +105,7 @@ fun SquadEditScreen(nav: NavHostController, uuid: String) {
                 Text(stringResource(R.string.squad_x), style = MaterialTheme.typography.titleMedium)
                 xKeys.forEach { (k, l) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(l, Modifier.weight(1f)); Switch(x[k] == true, { x[k] = it }) } }
                 Spacer(Modifier.height(16.dp))
-                Button(modifier = Modifier.fillMaxWidth(), enabled = name.isNotBlank() && !act.busy, onClick = {
+                GradientButton(modifier = Modifier.fillMaxWidth(), enabled = name.isNotBlank() && !act.busy, onClick = {
                     val body = buildJsonObject {
                         if (!isNew) put("uuid", uuid)
                         put("name", name.trim()); put("inbounds", JsonArray(inb.map { JsonPrimitive(it) }))
@@ -170,14 +170,14 @@ fun ProfilesScreen(nav: NavHostController) {
             StateView(vm) { d ->
                 LazyColumn {
                     if (tab == 0) items(d["p"]["configProfiles"].list()) { p ->
-                        ListItem(
+                        GlassListItem(
                             headlineContent = { Text(p["name"].str ?: "") },
                             supportingContent = { Text("инбаундов: ${p["inbounds"].list().size} · нод: ${p["nodes"].list().size}") },
                             leadingContent = { Icon(Icons.Default.Tune, null, tint = MaterialTheme.colorScheme.primary) },
                             modifier = Modifier.clickable { nav.navigate("profile/" + p["uuid"].str) },
                         )
                     } else items(d["i"]["inbounds"].list()) { ib ->
-                        ListItem(
+                        GlassListItem(
                             headlineContent = { Text(ib["tag"].str ?: "") },
                             supportingContent = { Text(listOfNotNull(ib["type"].str, ib["network"].str, ib["security"].str, ib["port"].long?.let { ":$it" }).joinToString(" · ") + " · " + stringResource(R.string.profile_squads, ib["activeSquads"].list().size)) },
                         )

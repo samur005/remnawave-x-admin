@@ -120,7 +120,7 @@ fun ResourceScreen(nav: NavHostController, group: String) {
                     if (items.isEmpty()) EmptyView(stringResource(R.string.res_empty))
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(items) { o ->
-                            ListItem(
+                            GlassListItem(
                                 headlineContent = { Text(itemTitle(o), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 supportingContent = { Text(itemSubtitle(o), maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall) },
                                 leadingContent = {
@@ -222,7 +222,7 @@ fun ApiGroupsScreen(nav: NavHostController) {
                 ApiGroupList(nav, EndpointCatalog.all(ctx).filter { it.path.contains(q, true) || it.desc.contains(q, true) || it.id.contains(q, true) })
             } else LazyColumn {
                 items(groups) { g ->
-                    ListItem(
+                    GlassListItem(
                         headlineContent = { Text(g.title) },
                         supportingContent = { Text("${g.endpoints.size} · /api/${g.key}") },
                         leadingContent = { Icon(if (g.xOnly) Icons.Default.Bolt else Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary) },
@@ -247,7 +247,7 @@ fun ApiGroupScreen(nav: NavHostController, group: String) {
 fun ApiGroupList(nav: NavHostController, eps: List<Endpoint>) {
     LazyColumn {
         items(eps) { ep ->
-            ListItem(
+            GlassListItem(
                 headlineContent = { Text(ep.desc.ifBlank { ep.id }) },
                 supportingContent = { Text(ep.path, fontFamily = FiraMono, style = MaterialTheme.typography.bodySmall) },
                 leadingContent = { MethodBadge(ep.method) },
@@ -309,7 +309,7 @@ fun EndpointScreen(nav: NavHostController, id: String) {
                 SchemaForm(bs, bodyState)
             }
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { if (destructive(ep)) confirm = true else execute() }, enabled = !running && ep.pathParams.all { !params[it].isNullOrBlank() }, modifier = Modifier.fillMaxWidth()) {
+            GradientButton(onClick = { if (destructive(ep)) confirm = true else execute() }, enabled = !running && ep.pathParams.all { !params[it].isNullOrBlank() }, modifier = Modifier.fillMaxWidth()) {
                 if (running) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.ep_run))
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
@@ -326,8 +326,11 @@ fun EndpointScreen(nav: NavHostController, id: String) {
     if (confirm) ConfirmDialog(ep.desc.ifBlank { ep.id }, stringResource(R.string.ep_confirm_q, ep.method, ep.buildPath(params)), onDismiss = { confirm = false }) { execute() }
 }
 
-fun kotlinx.coroutines.CoroutineScope.launchCatching(onError: (String) -> Unit, block: suspend () -> Unit) = launch {
-    try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { onError(e.toRussian()) }
+fun kotlinx.coroutines.CoroutineScope.launchCatching(onError: (String) -> Unit, block: suspend () -> Unit) = launch(com.samur005.rwxadmin.util.CrashLog.handler) {
+    try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
+        if (e !is com.samur005.rwxadmin.net.ApiException && e !is java.io.IOException) com.samur005.rwxadmin.util.CrashLog.record(e, fatal = false, context = "endpoint")
+        onError(e.toRussian())
+    }
 }
 
 

@@ -34,7 +34,7 @@ class LoadVm : ViewModel() {
     fun load(pull: Boolean = false) {
         val l = loader ?: return
         job?.cancel()
-        job = viewModelScope.launch {
+        job = viewModelScope.launch(com.samur005.rwxadmin.util.CrashLog.handler) {
             if (pull) refreshing = true else if (state !is UiState.Data) state = UiState.Loading
             state = try {
                 val r = l()
@@ -42,6 +42,7 @@ class LoadVm : ViewModel() {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                if (e !is com.samur005.rwxadmin.net.ApiException && e !is java.io.IOException) com.samur005.rwxadmin.util.CrashLog.record(e, fatal = false, context = "load")
                 if (state is UiState.Data && pull) { refreshing = false; lastError = e.toRussian(); return@launch }
                 UiState.Error(e.toRussian())
             }

@@ -69,19 +69,24 @@ fun NodesScreen(nav: NavHostController) {
                     val u = n["uuid"].str ?: ""
                     val used = n["trafficUsedBytes"].double ?: 0.0
                     val limit = n["trafficLimitBytes"].double ?: 0.0
-                    ListItem(
+                    GlassListItem(
                         modifier = Modifier.combinedClickable(
                             onClick = { if (sel.isNotEmpty()) { if (u in sel) sel.remove(u) else sel.add(u) } else nav.navigate("node/$u") },
                             onLongClick = { if (u in sel) sel.remove(u) else sel.add(u) },
                         ),
                         colors = if (u in sel) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
-                        leadingContent = { Text(Fmt.flag(n["countryCode"].str), style = MaterialTheme.typography.headlineSmall) },
+                        leadingContent = {
+                            Box {
+                                Text(Fmt.flag(n["countryCode"].str).ifBlank { "🌐" }, style = MaterialTheme.typography.headlineSmall)
+                                Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).offset(10.dp, 10.dp)) { GlowDot(nodeColor(n), 8.dp, pulse = n["isConnected"].bool == true) }
+                            }
+                        },
                         headlineContent = { Text(n["name"].str ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = {
                             Column {
                                 Text("${n["address"].str}${n["port"].long?.let { ":$it" } ?: ""} · Xray ${n["versions"]["xray"].str ?: "—"}", style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                 Text("${Fmt.bytes(used)}${if (limit > 0) " / " + Fmt.bytes(limit) else ""} · 👤 ${n["usersOnline"].long ?: 0}", style = MaterialTheme.typography.bodySmall)
-                                if (limit > 0) LinearProgressIndicator(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 4.dp))
+                                if (limit > 0) GradientBar(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 4.dp))
                             }
                         },
                         trailingContent = { StatusChip(nodeStatusText(n), nodeColor(n)) },
@@ -161,7 +166,7 @@ fun NodeDetailScreen(nav: NavHostController, uuid: String) {
                     val used = n["trafficUsedBytes"].double ?: 0.0
                     val limit = n["trafficLimitBytes"].double ?: 0.0
                     InfoRow(stringResource(R.string.node_traffic_used), Fmt.bytes(used) + if (limit > 0) " / " + Fmt.bytes(limit) else "")
-                    if (limit > 0) LinearProgressIndicator(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                    if (limit > 0) GradientBar(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
                     InfoRow(stringResource(R.string.node_reset_day), n["trafficResetDay"].long?.toString())
                     InfoRow(stringResource(R.string.node_notify), n["notifyPercent"].long?.toString())
                     InfoRow(stringResource(R.string.node_multiplier), n["consumptionMultiplier"].double?.toString())
@@ -172,7 +177,7 @@ fun NodeDetailScreen(nav: NavHostController, uuid: String) {
                     InfoRow("CPU", "${sys["info"]["cpuModel"].str ?: ""} × ${sys["info"]["cpus"].long ?: "?"}")
                     val mt = sys["info"]["memoryTotal"].double; val mu = sys["stats"]["memoryUsed"].double
                     InfoRow("RAM", "${Fmt.bytes(mu)} / ${Fmt.bytes(mt)}")
-                    if (mt != null && mu != null && mt > 0) LinearProgressIndicator(progress = { (mu / mt).toFloat() }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                    if (mt != null && mu != null && mt > 0) GradientBar(progress = { (mu / mt).toFloat() }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
                     InfoRow("Load avg", sys["stats"]["loadAvg"].list().joinToString(" ") { "%.2f".format(it.double ?: 0.0) })
                     InfoRow(stringResource(R.string.dash_uptime), Fmt.uptime(sys["stats"]["uptime"].double))
                     InfoRow("Hostname", sys["info"]["hostname"].str)
@@ -261,7 +266,7 @@ fun NodeEditScreen(nav: NavHostController, uuid: String) {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Button(modifier = Modifier.fillMaxWidth(), enabled = !act.busy, onClick = {
+                GradientButton(modifier = Modifier.fillMaxWidth(), enabled = !act.busy, onClick = {
                     val body = buildJsonObject {
                         put("uuid", uuid); put("name", name.trim()); put("address", address.trim())
                         port.toIntOrNull()?.let { put("port", it) }

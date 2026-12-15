@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.samur005.rwxadmin.R
 
 /**
@@ -38,16 +39,17 @@ private val DarkScheme = darkColorScheme(
     primary = Mantine.mint, onPrimary = Mantine.navy,
     primaryContainer = Mantine.mintDark, onPrimaryContainer = Color(0xFFC3FFF0),
     secondary = Mantine.cyan4, onSecondary = Mantine.dark8,
-    secondaryContainer = Color(0xFF123A44), onSecondaryContainer = Mantine.cyan2,
+    secondaryContainer = Color(0xFF0E3A3C), onSecondaryContainer = Color(0xFF9FF5E2),
     tertiary = Color(0xFF8B8DF8), onTertiary = Mantine.dark8,
     tertiaryContainer = Color(0xFF2B2D6B), onTertiaryContainer = Color(0xFFDCDDFF),
-    background = Mantine.dark7, onBackground = Mantine.dark0,
-    surface = Mantine.dark7, onSurface = Mantine.dark0,
-    surfaceVariant = Mantine.dark6, onSurfaceVariant = Mantine.dark2,
-    surfaceContainerLowest = Mantine.dark8, surfaceContainerLow = Color(0xFF1A1F26),
-    surfaceContainer = Mantine.dark6, surfaceContainerHigh = Color(0xFF262C34), surfaceContainerHighest = Mantine.dark5,
-    surfaceBright = Mantine.dark5, surfaceDim = Mantine.dark8,
-    outline = Mantine.dark4, outlineVariant = Mantine.dark5,
+    // background / surface are transparent: every screen draws over the layered AppBackdrop
+    background = Color.Transparent, onBackground = Mantine.dark0,
+    surface = Color.Transparent, onSurface = Mantine.dark0,
+    surfaceVariant = Color(0xFF16233A), onSurfaceVariant = Color(0xFF93A1B5),
+    surfaceContainerLowest = Mantine.navy, surfaceContainerLow = Color(0xFF0E1728),
+    surfaceContainer = Color(0xFF111C30), surfaceContainerHigh = Color(0xFF16233A), surfaceContainerHighest = Color(0xFF1D2C47),
+    surfaceBright = Color(0xFF22324F), surfaceDim = Mantine.navy,
+    outline = Color(0xFF34435C), outlineVariant = Color(0xFF223049),
     error = Color(0xFFFF6B6B), onError = Mantine.dark8, errorContainer = Color(0xFF5C1A1A), onErrorContainer = Color(0xFFFFC9C9),
     inverseSurface = Mantine.dark0, inverseOnSurface = Mantine.dark7, inversePrimary = Mantine.cyan8,
     scrim = Mantine.dark9,
@@ -57,8 +59,8 @@ private val LightScheme = lightColorScheme(
     primary = Mantine.mintDark, onPrimary = Color.White,
     primaryContainer = Color(0xFFC3FFF0), onPrimaryContainer = Color(0xFF00382F),
     secondary = Mantine.cyan9, tertiary = Mantine.indigo,
-    background = Color.White, onBackground = Mantine.black,
-    surface = Color.White, onSurface = Mantine.black,
+    background = Color.Transparent, onBackground = Mantine.black,
+    surface = Color.Transparent, onSurface = Mantine.black,
     surfaceVariant = Color(0xFFF1F3F5), onSurfaceVariant = Color(0xFF57606A),
     surfaceContainer = Color(0xFFF6F8FA), surfaceContainerHigh = Color(0xFFEFF2F5), surfaceContainerHighest = Color(0xFFE8ECF0),
     outline = Color(0xFFD0D7DE), outlineVariant = Color(0xFFE5E8EB),
@@ -78,15 +80,15 @@ private fun typography(): Typography {
     return Typography(
         displayLarge = b.displayLarge.m(FontWeight.SemiBold), displayMedium = b.displayMedium.m(FontWeight.SemiBold), displaySmall = b.displaySmall.m(FontWeight.SemiBold),
         headlineLarge = b.headlineLarge.m(FontWeight.SemiBold), headlineMedium = b.headlineMedium.m(FontWeight.SemiBold), headlineSmall = b.headlineSmall.m(FontWeight.SemiBold),
-        titleLarge = b.titleLarge.m(FontWeight.SemiBold), titleMedium = b.titleMedium.m(FontWeight.SemiBold), titleSmall = b.titleSmall.m(FontWeight.SemiBold),
+        titleLarge = b.titleLarge.m(FontWeight.Bold).copy(letterSpacing = (-0.2).sp), titleMedium = b.titleMedium.m(FontWeight.SemiBold), titleSmall = b.titleSmall.m(FontWeight.SemiBold),
         bodyLarge = b.bodyLarge.m(), bodyMedium = b.bodyMedium.m(), bodySmall = b.bodySmall.m(),
         labelLarge = b.labelLarge.m(FontWeight.Medium), labelMedium = b.labelMedium.m(FontWeight.Medium), labelSmall = b.labelSmall.m(FontWeight.Medium),
     )
 }
 
 private val PanelShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp), small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(12.dp), extraLarge = RoundedCornerShape(16.dp),
+    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
@@ -94,7 +96,7 @@ fun RwxTheme(mode: String, content: @Composable () -> Unit) {
     val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val ctx = LocalContext.current
     val scheme = when {
-        mode == "dynamic" && Build.VERSION.SDK_INT >= 31 -> if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+        mode == "dynamic" && Build.VERSION.SDK_INT >= 31 -> (if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)).copy(background = Color.Transparent, surface = Color.Transparent)
         dark -> DarkScheme
         else -> LightScheme
     }

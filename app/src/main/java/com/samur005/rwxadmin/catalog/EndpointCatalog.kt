@@ -18,11 +18,14 @@ data class Endpoint(
     val body: JsonObject? = null,
     val query: JsonObject? = null,
 ) {
-    val pathParams: List<String> get() = Regex("\\{(\\w+)}").findAll(path).map { it.groupValues[1] }.toList()
+    val pathParams: List<String> get() = PATH_PARAM.findAll(path).map { it.groupValues[1] }.toList()
     val isRead: Boolean get() = method == "GET"
     fun buildPath(params: Map<String, String>): String =
-        Regex("\\{(\\w+)}").replace(path) { m -> java.net.URLEncoder.encode(params[m.groupValues[1]] ?: "", "UTF-8").replace("+", "%20") }
+        PATH_PARAM.replace(path) { m -> java.net.URLEncoder.encode(params[m.groupValues[1]] ?: "", "UTF-8").replace("+", "%20") }
 }
+
+/** Android ICU regex requires the closing brace to be escaped (unlike the JVM): "\\{(\\w+)}" throws PatternSyntaxException. */
+private val PATH_PARAM = Regex("\\{(\\w+)\\}")
 
 data class EndpointGroup(val key: String, val title: String, val xOnly: Boolean, val endpoints: List<Endpoint>)
 

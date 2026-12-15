@@ -5,8 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-val appVersionName = (System.getenv("APP_VERSION_NAME") ?: "0.1.0").removePrefix("v")
-val appVersionCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
+val appVersionName = (System.getenv("APP_VERSION_NAME") ?: "0.2.0").removePrefix("v")
+val appVersionCode = (System.getenv("APP_VERSION_CODE") ?: "200").toInt()
 
 android {
     namespace = "com.samur005.rwxadmin"
@@ -42,6 +42,13 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+        }
+        // Minified like release, but debug-signed and installable side by side: used to test R8 output locally.
+        create("qa") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".qa"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
         }
     }
 

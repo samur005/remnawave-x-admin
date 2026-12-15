@@ -97,7 +97,7 @@ fun UserEditScreen(nav: NavHostController, id: Long) {
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.ue_email)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                 Spacer(Modifier.height(16.dp))
-                Button(enabled = !act.busy && username.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+                GradientButton(enabled = !act.busy && username.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
                     val body = buildJsonObject {
                         if (isNew) put("username", username.trim()) else { put("id", id); if (username.trim() != u["username"].str) put("username", username.trim()) }
                         put("status", status)

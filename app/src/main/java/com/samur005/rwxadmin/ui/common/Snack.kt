@@ -14,7 +14,7 @@ class ActionRunner(private val scope: CoroutineScope, private val snack: Snackba
 
     fun run(success: String? = "Готово", block: suspend () -> Unit) {
         if (busy) return
-        scope.launch {
+        scope.launch(com.samur005.rwxadmin.util.CrashLog.handler) {
             busy = true
             try {
                 block()
@@ -22,6 +22,7 @@ class ActionRunner(private val scope: CoroutineScope, private val snack: Snackba
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                if (e !is com.samur005.rwxadmin.net.ApiException) com.samur005.rwxadmin.util.CrashLog.record(e, fatal = false, context = "action")
                 snack.showSnackbar(e.toRussian())
             } finally {
                 busy = false
@@ -29,7 +30,7 @@ class ActionRunner(private val scope: CoroutineScope, private val snack: Snackba
         }
     }
 
-    fun toast(msg: String) { scope.launch { snack.showSnackbar(msg) } }
+    fun toast(msg: String) { scope.launch(com.samur005.rwxadmin.util.CrashLog.handler) { snack.showSnackbar(msg) } }
 }
 
 @Composable

@@ -97,7 +97,7 @@ fun UserDetailScreen(nav: NavHostController, id: Long) {
                     val used = user["userTraffic"]["usedTrafficBytes"].double ?: 0.0
                     val limit = user["trafficLimitBytes"].double ?: 0.0
                     InfoRow(stringResource(R.string.user_used), Fmt.bytes(used) + " / " + (if (limit > 0) Fmt.bytes(limit) else "∞"))
-                    if (limit > 0) LinearProgressIndicator(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                    if (limit > 0) GradientBar(progress = { (used / limit).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
                     InfoRow(stringResource(R.string.user_lifetime), Fmt.bytes(user["userTraffic"]["lifetimeUsedTrafficBytes"].double))
                     InfoRow(stringResource(R.string.user_strategy), Fmt.STRATEGY_RU[user["trafficLimitStrategy"].str] ?: user["trafficLimitStrategy"].str)
                     InfoRow(stringResource(R.string.user_expire), Fmt.dateTime(user["expireAt"].str))
